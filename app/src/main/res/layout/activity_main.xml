@@ -3,34 +3,41 @@
     android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090A0C">
+    android:background="#07080B">
 
     <!-- MAIN TERMINAL COLUMN -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="#090A0C">
+        android:background="#07080B"
+        android:orientation="vertical">
 
-        <!-- TOP BAR -->
+        <!-- SLEEK OSMIUM TOP BAR -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:background="#101216"
+            android:layout_height="52dp"
+            android:background="#0A0C10"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:id="@+id/btnDrawer"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_key_normal"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:text="≡"
-                android:textColor="#F4F5F7"
-                android:textSize="20sp"
-                android:clickable="true"
-                android:focusable="true" />
+                android:textColor="#E6EDF3"
+                android:textSize="18sp" />
+
+            <View
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/dot_online" />
 
             <TextView
                 android:id="@+id/tvSessionTitle"
@@ -41,22 +48,38 @@
                 android:fontFamily="monospace"
                 android:maxLines="1"
                 android:paddingHorizontal="8dp"
-                android:text="OsTerminal · Android Shell"
-                android:textColor="#F4F5F7"
+                android:text="Android Shell"
+                android:textColor="#F3F5F8"
                 android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSnipQuick"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_key_normal"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="SNIP"
+                android:textColor="#C5CBD4"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnLinuxQuick"
                 android:layout_width="wrap_content"
                 android:layout_height="30dp"
-                android:background="#161920"
+                android:background="@drawable/bg_pill_accent"
                 android:clickable="true"
                 android:focusable="true"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:paddingHorizontal="10dp"
-                android:text="LINUX / UBUNTU"
+                android:paddingHorizontal="12dp"
+                android:text="UBUNTU"
                 android:textColor="#2DD4BF"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -65,7 +88,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#1F232C" />
+            android:background="#1A1F2B" />
 
         <!-- TERMINAL EMULATOR VIEW -->
         <com.termux.view.TerminalView
@@ -73,20 +96,20 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#090A0C"
+            android:background="#07080B"
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#1F232C" />
+            android:background="#1A1F2B" />
 
-        <!-- EXTRA KEYS BAR -->
+        <!-- TACTILE EXTRA KEYS BAR -->
         <HorizontalScrollView
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:background="#101216"
+            android:layout_height="44dp"
+            android:background="#0A0C10"
             android:scrollbars="none">
 
             <LinearLayout
@@ -95,51 +118,90 @@
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="4dp" />
+                android:paddingHorizontal="8dp" />
         </HorizontalScrollView>
     </LinearLayout>
 
-    <!-- LEFT DRAWER: SESSIONS & DISTROS -->
+    <!-- OSMIUM OLED LEFT DRAWER -->
     <LinearLayout
-        android:layout_width="276dp"
+        android:layout_width="292dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#101216"
+        android:background="#0A0C10"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
+
+        <!-- BRAND HEADER CARD -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/dot_online" />
+
+                <TextView
+                    android:id="@+id/tvDrawerBrand"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.04"
+                    android:text="OsTerminal"
+                    android:textColor="#2DD4BF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_accent"
+                    android:fontFamily="monospace"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="v1.2"
+                    android:textColor="#2DD4BF"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:fontFamily="monospace"
+                android:text="OSMIUM OLED · Termux PTY + PRoot Linux"
+                android:textColor="#8B95A5"
+                android:textSize="11sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:fontFamily="monospace"
-            android:text="OsTerminal"
-            android:textColor="#2DD4BF"
-            android:textSize="17sp"
+            android:letterSpacing="0.08"
+            android:text="ACTIVE SESSIONS"
+            android:textColor="#5B6575"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:layout_marginBottom="14dp"
-            android:fontFamily="monospace"
-            android:text="v1.1.0 · Termux PTY + PRoot Linux + VNC"
-            android:textColor="#8A93A2"
-            android:textSize="11sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            android:fontFamily="monospace"
-            android:text="SESSIONS"
-            android:textColor="#5B6370"
-            android:textSize="11sp" />
 
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/sessionListContainer"
@@ -151,71 +213,92 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginVertical="10dp"
-            android:background="#1F232C" />
+            android:layout_marginVertical="12dp"
+            android:background="#1A1F2B" />
 
-        <Button
+        <TextView
+            android:id="@+id/btnOpenDistros"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_btn_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:text="Ubuntu / Linux Manager"
+            android:textColor="#07080B"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/btnNewAndroid"
             android:layout_width="match_parent"
             android:layout_height="40dp"
-            android:layout_marginBottom="6dp"
-            android:backgroundTint="#161920"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_btn_ghost"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="monospace"
+            android:gravity="center"
             android:text="+ New Android Shell"
-            android:textAllCaps="false"
-            android:textColor="#F4F5F7"
+            android:textColor="#E6EDF3"
             android:textSize="12sp" />
 
-        <Button
-            android:id="@+id/btnOpenDistros"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginBottom="6dp"
-            android:backgroundTint="#2DD4BF"
-            android:fontFamily="monospace"
-            android:text="Ubuntu / Linux Manager"
-            android:textAllCaps="false"
-            android:textColor="#090A0C"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <Button
+        <TextView
             android:id="@+id/btnSnippets"
             android:layout_width="match_parent"
             android:layout_height="40dp"
-            android:layout_marginBottom="6dp"
-            android:backgroundTint="#161920"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_btn_ghost"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="monospace"
-            android:text="Quick Snippets / VNC GUI"
-            android:textAllCaps="false"
+            android:gravity="center"
+            android:text="Quick Snippets &amp; VNC GUI"
             android:textColor="#2DD4BF"
             android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Button
+            <TextView
                 android:id="@+id/btnFontDown"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:backgroundTint="#161920"
+                android:background="@drawable/bg_key_normal"
+                android:clickable="true"
+                android:focusable="true"
                 android:fontFamily="monospace"
+                android:gravity="center"
                 android:text="A-"
                 android:textColor="#C5CBD4"
                 android:textSize="12sp" />
 
-            <Button
+            <TextView
+                android:id="@+id/tvFontSize"
+                android:layout_width="64dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="14sp"
+                android:textColor="#8B95A5"
+                android:textSize="11.5sp" />
+
+            <TextView
                 android:id="@+id/btnFontUp"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="4dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:backgroundTint="#161920"
+                android:background="@drawable/bg_key_normal"
+                android:clickable="true"
+                android:focusable="true"
                 android:fontFamily="monospace"
+                android:gravity="center"
                 android:text="A+"
                 android:textColor="#C5CBD4"
                 android:textSize="12sp" />

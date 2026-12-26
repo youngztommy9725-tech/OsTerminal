@@ -49,11 +49,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.1.0"
+          TAG="v1.2.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/OsTerminal.apk dist/OsTerminal.apk.sha256 --clobber
           else
             gh release create "$TAG" dist/OsTerminal.apk dist/OsTerminal.apk.sha256 \
               --title "OsTerminal $TAG" \
-              --notes "OsTerminal $TAG — Android Terminal Emulator (Termux PTY) + Rootless Ubuntu 24.04.5 LTS, Alpine 3.25.1 & Arch Linux ARM via PRoot + 1-Tap XFCE4/VNC Desktop & Quick Snippets."
+              --notes "OsTerminal $TAG — OSMIUM OLED UI Redesign (Metallic Cyan drawer, rounded pill Extra Keys, dark OLED dialogs, custom TerminalView color palette) + Ubuntu 24.04.5 LTS / Alpine / Arch PRoot & XFCE4 VNC."
           fi

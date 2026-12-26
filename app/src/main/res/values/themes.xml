@@ -3,9 +3,19 @@
     <style name="Theme.OsTerminal" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">#2DD4BF</item>
         <item name="colorPrimaryVariant">#14B8A6</item>
-        <item name="colorOnPrimary">#090A0C</item>
-        <item name="android:windowBackground">#090A0C</item>
-        <item name="android:statusBarColor">#090A0C</item>
-        <item name="android:navigationBarColor">#090A0C</item>
+        <item name="colorOnPrimary">#07080B</item>
+        <item name="colorSurface">#0D1017</item>
+        <item name="colorOnSurface">#F3F5F8</item>
+        <item name="android:windowBackground">#07080B</item>
+        <item name="android:statusBarColor">#0A0C10</item>
+        <item name="android:navigationBarColor">#0A0C10</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.OsTerminal.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.OsTerminal.Dialog" parent="ThemeOverlay.MaterialComponents.Dark.AlertDialog">
+        <item name="android:background">#0D1017</item>
+        <item name="android:textColorPrimary">#F3F5F8</item>
+        <item name="android:textColorSecondary">#8B95A5</item>
+        <item name="colorAccent">#2DD4BF</item>
     </style>
 </resources>

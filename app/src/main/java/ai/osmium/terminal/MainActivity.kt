@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.Log
@@ -13,7 +15,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -27,6 +28,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import com.termux.terminal.TerminalEmulator
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
+import com.termux.terminal.TextStyle
 import com.termux.view.TerminalView
 import com.termux.view.TerminalViewClient
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +42,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var terminalView: TerminalView
     private lateinit var tvSessionTitle: TextView
+    private lateinit var tvFontSize: TextView
     private lateinit var sessionListContainer: LinearLayout
     private lateinit var extraKeysRow: LinearLayout
     private lateinit var linuxManager: LinuxManager
@@ -61,8 +64,22 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         drawerLayout = findViewById(R.id.drawerLayout)
         terminalView = findViewById(R.id.terminalView)
         tvSessionTitle = findViewById(R.id.tvSessionTitle)
+        tvFontSize = findViewById(R.id.tvFontSize)
         sessionListContainer = findViewById(R.id.sessionListContainer)
         extraKeysRow = findViewById(R.id.extraKeysRow)
+
+        // Metallic Cyan shader on drawer brand (OsmiCLI signature)
+        val brandTv = findViewById<TextView>(R.id.tvDrawerBrand)
+        brandTv.post {
+            val w = brandTv.paint.measureText(brandTv.text.toString()).coerceAtLeast(120f)
+            brandTv.paint.shader = LinearGradient(
+                0f, 0f, w, 0f,
+                intArrayOf(Color.parseColor("#2DD4BF"), Color.parseColor("#38BDF8"), Color.parseColor("#E6EDF3")),
+                null,
+                Shader.TileMode.CLAMP
+            )
+            brandTv.invalidate()
+        }
 
         terminalView.setTerminalViewClient(this)
         terminalView.setTextSize(dpToPx(fontSizeSp))
@@ -72,23 +89,26 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         findViewById<TextView>(R.id.btnDrawer).setOnClickListener {
             drawerLayout.openDrawer(GravityCompat.START)
         }
+        findViewById<TextView>(R.id.btnSnipQuick).setOnClickListener {
+            showSnippetsDialog()
+        }
         findViewById<TextView>(R.id.btnLinuxQuick).setOnClickListener {
             showDistroManagerDialog()
         }
-        findViewById<Button>(R.id.btnNewAndroid).setOnClickListener {
+        findViewById<TextView>(R.id.btnNewAndroid).setOnClickListener {
             drawerLayout.closeDrawer(GravityCompat.START)
             startAndroidSession()
         }
-        findViewById<Button>(R.id.btnOpenDistros).setOnClickListener {
+        findViewById<TextView>(R.id.btnOpenDistros).setOnClickListener {
             drawerLayout.closeDrawer(GravityCompat.START)
             showDistroManagerDialog()
         }
-        findViewById<Button>(R.id.btnSnippets).setOnClickListener {
+        findViewById<TextView>(R.id.btnSnippets).setOnClickListener {
             drawerLayout.closeDrawer(GravityCompat.START)
             showSnippetsDialog()
         }
-        findViewById<Button>(R.id.btnFontDown).setOnClickListener { adjustFont(-1) }
-        findViewById<Button>(R.id.btnFontUp).setOnClickListener { adjustFont(1) }
+        findViewById<TextView>(R.id.btnFontDown).setOnClickListener { adjustFont(-1) }
+        findViewById<TextView>(R.id.btnFontUp).setOnClickListener { adjustFont(1) }
 
         buildExtraKeys()
         requestStorageIfNeeded()
@@ -111,6 +131,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
     private fun adjustFont(delta: Int) {
         fontSizeSp = (fontSizeSp + delta).coerceIn(10, 26)
         terminalView.setTextSize(dpToPx(fontSizeSp))
+        tvFontSize.text = "${fontSizeSp}sp"
     }
 
     private fun startAndroidSession() {
@@ -137,56 +158,91 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         switchToSession(sessions.lastIndex)
     }
 
+    private fun applyOsmiumColors(session: TerminalSession) {
+        val emu = session.emulator ?: return
+        val colors = emu.mColors.mCurrentColors
+        colors[TextStyle.COLOR_INDEX_BACKGROUND] = Color.parseColor("#07080B")
+        colors[TextStyle.COLOR_INDEX_FOREGROUND] = Color.parseColor("#E6EDF3")
+        colors[TextStyle.COLOR_INDEX_CURSOR] = Color.parseColor("#2DD4BF")
+    }
+
     private fun switchToSession(index: Int) {
         if (index !in sessions.indices) return
         activeIndex = index
         val (label, session) = sessions[index]
         terminalView.attachSession(session)
-        tvSessionTitle.text = "OsTerminal · $label"
+        applyOsmiumColors(session)
+        tvSessionTitle.text = label
         refreshSessionList()
     }
 
     private fun refreshSessionList() {
         sessionListContainer.removeAllViews()
-        sessions.forEachIndexed { idx, (label, _) ->
-            val tv = TextView(this).apply {
-                text = if (idx == activeIndex) "> $label" else "  $label"
-                typeface = Typeface.MONOSPACE
-                textSize = 12.5f
-                setPadding(dpToPx(10), dpToPx(9), dpToPx(10), dpToPx(9))
-                setTextColor(if (idx == activeIndex) Color.parseColor("#2DD4BF") else Color.parseColor("#C5CBD4"))
-                setBackgroundColor(if (idx == activeIndex) Color.parseColor("#161920") else Color.TRANSPARENT)
+        sessions.forEachIndexed { idx, (label, sess) ->
+            val isActive = idx == activeIndex
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(if (isActive) R.drawable.bg_session_active else R.drawable.bg_key_normal)
+                setPadding(dpToPx(12), dpToPx(9), dpToPx(8), dpToPx(9))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dpToPx(6) }
                 setOnClickListener {
                     switchToSession(idx)
                     drawerLayout.closeDrawer(GravityCompat.START)
                 }
             }
-            sessionListContainer.addView(tv)
+
+            val titleTv = TextView(this).apply {
+                text = label
+                typeface = Typeface.MONOSPACE
+                textSize = 12f
+                setTextColor(if (isActive) Color.parseColor("#2DD4BF") else Color.parseColor("#C5CBD4"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val closeTv = TextView(this).apply {
+                text = "×"
+                typeface = Typeface.MONOSPACE
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#6E7787"))
+                setPadding(dpToPx(8), 0, dpToPx(4), 0)
+                setOnClickListener {
+                    runCatching { sess.finishIfRunning() }
+                }
+            }
+
+            row.addView(titleTv)
+            if (sessions.size > 1) row.addView(closeTv)
+            sessionListContainer.addView(row)
         }
     }
 
     private fun showDistroManagerDialog() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dpToPx(18), dpToPx(14), dpToPx(18), dpToPx(8))
-            setBackgroundColor(Color.parseColor("#101216"))
+            setPadding(dpToPx(18), dpToPx(14), dpToPx(18), dpToPx(10))
+            setBackgroundColor(Color.parseColor("#0D1017"))
         }
 
         val statusTv = TextView(this).apply {
             text = if (linuxManager.isProotReady()) {
-                "PRoot arm64: Sẵn sàng (không cần Root)"
+                "PRoot arm64: Ready (Rootless · /sdcard mounted)"
             } else {
-                "PRoot arm64 sẽ tự tải (~300 KB) khi cài distro đầu tiên"
+                "PRoot arm64 (~300 KB) tự động cài ở lần đầu"
             }
             typeface = Typeface.MONOSPACE
-            textSize = 11.5f
-            setTextColor(Color.parseColor("#8A93A2"))
+            textSize = 11f
+            setTextColor(Color.parseColor("#8B95A5"))
             setPadding(0, 0, 0, dpToPx(12))
         }
         container.addView(statusTv)
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Ubuntu / Linux Distro Manager")
+        val dialog = AlertDialog.Builder(this, R.style.ThemeOverlay_OsTerminal_Dialog)
+            .setTitle("Ubuntu / Linux Distros")
             .setView(container)
             .setNegativeButton("Đóng", null)
             .create()
@@ -195,50 +251,77 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
             val installed = linuxManager.isDistroInstalled(distro.id)
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.parseColor("#161920"))
-                setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
+                setBackgroundResource(R.drawable.bg_card)
+                setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = dpToPx(10) }
             }
 
-            val title = TextView(this).apply {
-                text = "${distro.name}  ${if (installed) "[ĐÃ CÀI]" else "[CHƯA CÀI]"}"
-                typeface = Typeface.MONOSPACE
-                textSize = 13f
-                setTextColor(if (installed) Color.parseColor("#2DD4BF") else Color.parseColor("#F4F5F7"))
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
             }
+            val title = TextView(this).apply {
+                text = distro.name
+                typeface = Typeface.MONOSPACE
+                textSize = 13.5f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.parseColor("#F3F5F8"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val badge = TextView(this).apply {
+                text = if (installed) "INSTALLED" else "~${distro.approxSizeMb} MB"
+                typeface = Typeface.MONOSPACE
+                textSize = 10f
+                setPadding(dpToPx(8), dpToPx(2), dpToPx(8), dpToPx(2))
+                setBackgroundResource(if (installed) R.drawable.bg_pill_accent else R.drawable.bg_key_normal)
+                setTextColor(Color.parseColor(if (installed) "#2DD4BF" else "#8B95A5"))
+            }
+            topRow.addView(title)
+            topRow.addView(badge)
+
             val sub = TextView(this).apply {
                 text = distro.subtitle
                 textSize = 11.5f
-                setTextColor(Color.parseColor("#8A93A2"))
-                setPadding(0, dpToPx(2), 0, dpToPx(8))
+                setTextColor(Color.parseColor("#8B95A5"))
+                setPadding(0, dpToPx(4), 0, dpToPx(10))
             }
 
-            val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val primaryBtn = Button(this).apply {
-                text = if (installed) "Mở ${distro.id.uppercase()}" else "Cài đặt (~${distro.approxSizeMb} MB)"
-                isAllCaps = false
-                textSize = 12f
+            val btnRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val primaryBtn = TextView(this).apply {
+                text = if (installed) "Launch ${distro.id.uppercase()}" else "Install ${distro.id.uppercase()}"
                 typeface = Typeface.MONOSPACE
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding(dpToPx(14), dpToPx(8), dpToPx(14), dpToPx(8))
+                setBackgroundResource(if (installed) R.drawable.bg_btn_primary else R.drawable.bg_pill_accent)
+                setTextColor(Color.parseColor(if (installed) "#07080B" else "#2DD4BF"))
                 setOnClickListener {
                     dialog.dismiss()
-                    if (installed) {
-                        startDistroSession(distro)
-                    } else {
-                        runDistroInstall(distro)
-                    }
+                    if (installed) startDistroSession(distro) else runDistroInstall(distro)
                 }
             }
             btnRow.addView(primaryBtn)
 
             if (installed) {
-                val removeBtn = Button(this).apply {
-                    text = "Xóa"
-                    isAllCaps = false
-                    textSize = 12f
+                val removeBtn = TextView(this).apply {
+                    text = "Remove"
                     typeface = Typeface.MONOSPACE
+                    textSize = 11.5f
+                    gravity = Gravity.CENTER
+                    setPadding(dpToPx(12), dpToPx(8), dpToPx(12), dpToPx(8))
+                    setBackgroundResource(R.drawable.bg_key_normal)
+                    setTextColor(Color.parseColor("#F87171"))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginStart = dpToPx(8) }
                     setOnClickListener {
                         dialog.dismiss()
                         uiScope.launch {
@@ -250,7 +333,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
                 btnRow.addView(removeBtn)
             }
 
-            card.addView(title)
+            card.addView(topRow)
             card.addView(sub)
             card.addView(btnRow)
             container.addView(card)
@@ -263,11 +346,13 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dpToPx(20), dpToPx(16), dpToPx(20), dpToPx(16))
+            setBackgroundColor(Color.parseColor("#0D1017"))
         }
         val msg = TextView(this).apply {
             text = "Đang chuẩn bị cài ${distro.name}..."
             typeface = Typeface.MONOSPACE
             textSize = 12f
+            setTextColor(Color.parseColor("#E6EDF3"))
         }
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = true
@@ -276,8 +361,8 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         box.addView(msg)
         box.addView(bar)
 
-        val progressDialog = AlertDialog.Builder(this)
-            .setTitle("Cài đặt ${distro.name}")
+        val progressDialog = AlertDialog.Builder(this, R.style.ThemeOverlay_OsTerminal_Dialog)
+            .setTitle("Installing ${distro.name}")
             .setView(box)
             .setCancelable(false)
             .create()
@@ -293,7 +378,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
                 startDistroSession(distro)
             } catch (e: Exception) {
                 progressDialog.dismiss()
-                AlertDialog.Builder(this@MainActivity)
+                AlertDialog.Builder(this@MainActivity, R.style.ThemeOverlay_OsTerminal_Dialog)
                     .setTitle("Lỗi cài đặt ${distro.name}")
                     .setMessage(e.message ?: e.toString())
                     .setPositiveButton("OK", null)
@@ -316,7 +401,6 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
             "↓" to "\u001b[B",
             "↑" to "\u001b[A",
             "→" to "\u001b[C",
-            "SNIP" to "__SNIP__",
             "PASTE" to "__PASTE__"
         )
         keys.forEach { (label, seq) ->
@@ -325,13 +409,13 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
                 typeface = Typeface.MONOSPACE
                 textSize = 11.5f
                 gravity = Gravity.CENTER
-                setTextColor(Color.parseColor("#C5CBD4"))
-                setBackgroundColor(Color.parseColor("#161920"))
-                setPadding(dpToPx(11), dpToPx(6), dpToPx(11), dpToPx(6))
+                setTextColor(Color.parseColor("#D4DAE3"))
+                setBackgroundResource(R.drawable.bg_key_normal)
+                setPadding(dpToPx(12), dpToPx(5), dpToPx(12), dpToPx(5))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dpToPx(30)
-                ).apply { marginEnd = dpToPx(5) }
+                    dpToPx(31)
+                ).apply { marginEnd = dpToPx(6) }
                 setOnClickListener {
                     when (label) {
                         "CTRL" -> {
@@ -342,7 +426,6 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
                             altArmed = !altArmed
                             updateModifierStyles()
                         }
-                        "SNIP" -> showSnippetsDialog()
                         "PASTE" -> onPasteTextFromClipboard(currentSession())
                         else -> if (seq != null) currentSession()?.write(seq)
                     }
@@ -355,10 +438,10 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
     }
 
     private fun updateModifierStyles() {
-        ctrlKeyView?.setTextColor(Color.parseColor(if (ctrlArmed) "#090A0C" else "#C5CBD4"))
-        ctrlKeyView?.setBackgroundColor(Color.parseColor(if (ctrlArmed) "#2DD4BF" else "#161920"))
-        altKeyView?.setTextColor(Color.parseColor(if (altArmed) "#090A0C" else "#C5CBD4"))
-        altKeyView?.setBackgroundColor(Color.parseColor(if (altArmed) "#2DD4BF" else "#161920"))
+        ctrlKeyView?.setTextColor(Color.parseColor(if (ctrlArmed) "#07080B" else "#D4DAE3"))
+        ctrlKeyView?.setBackgroundResource(if (ctrlArmed) R.drawable.bg_key_active else R.drawable.bg_key_normal)
+        altKeyView?.setTextColor(Color.parseColor(if (altArmed) "#07080B" else "#D4DAE3"))
+        altKeyView?.setBackgroundResource(if (altArmed) R.drawable.bg_key_active else R.drawable.bg_key_normal)
     }
 
     private fun showSnippetsDialog() {
@@ -369,11 +452,11 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
             "Ubuntu: Cài Dev Pack (git, curl, python3, nano)" to "apt-get update && apt-get install -y git curl wget python3 python3-pip nano\n",
             "Ubuntu: Cài Node.js LTS" to "apt-get update && apt-get install -y nodejs npm\n",
             "Alpine: Cài Dev Pack (git, curl, python3, bash)" to "apk update && apk add git curl python3 bash nano\n",
-            "Mở thư mục bộ nhớ điện thoại (/sdcard)" to "cd /sdcard && ls -la\n",
+            "Mở bộ nhớ điện thoại (/sdcard)" to "cd /sdcard && ls -la\n",
             "Xem thông tin hệ thống (uname + RAM)" to "uname -a && free -h\n"
         )
         val titles = snippets.map { it.first }.toTypedArray()
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.ThemeOverlay_OsTerminal_Dialog)
             .setTitle("Quick Snippets (Chạm để chạy)")
             .setItems(titles) { _, which ->
                 currentSession()?.write(snippets[which].second)
@@ -431,7 +514,9 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
     override fun readShiftKey(): Boolean = false
     override fun readFnKey(): Boolean = false
     override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession?): Boolean = false
-    override fun onEmulatorSet() {}
+    override fun onEmulatorSet() {
+        currentSession()?.let { applyOsmiumColors(it) }
+    }
 
     // --- TerminalSessionClient ---
     override fun onTextChanged(changedSession: TerminalSession) {
@@ -441,7 +526,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
     override fun onTitleChanged(changedSession: TerminalSession) {
         val t = changedSession.title
         if (!t.isNullOrBlank() && changedSession == currentSession()) {
-            runOnUiThread { tvSessionTitle.text = "OsTerminal · $t" }
+            runOnUiThread { tvSessionTitle.text = t }
         }
     }
 
