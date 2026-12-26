@@ -83,6 +83,10 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
             drawerLayout.closeDrawer(GravityCompat.START)
             showDistroManagerDialog()
         }
+        findViewById<Button>(R.id.btnSnippets).setOnClickListener {
+            drawerLayout.closeDrawer(GravityCompat.START)
+            showSnippetsDialog()
+        }
         findViewById<Button>(R.id.btnFontDown).setOnClickListener { adjustFont(-1) }
         findViewById<Button>(R.id.btnFontUp).setOnClickListener { adjustFont(1) }
 
@@ -312,6 +316,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
             "↓" to "\u001b[B",
             "↑" to "\u001b[A",
             "→" to "\u001b[C",
+            "SNIP" to "__SNIP__",
             "PASTE" to "__PASTE__"
         )
         keys.forEach { (label, seq) ->
@@ -337,6 +342,7 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
                             altArmed = !altArmed
                             updateModifierStyles()
                         }
+                        "SNIP" -> showSnippetsDialog()
                         "PASTE" -> onPasteTextFromClipboard(currentSession())
                         else -> if (seq != null) currentSession()?.write(seq)
                     }
@@ -353,6 +359,27 @@ class MainActivity : AppCompatActivity(), TerminalViewClient, TerminalSessionCli
         ctrlKeyView?.setBackgroundColor(Color.parseColor(if (ctrlArmed) "#2DD4BF" else "#161920"))
         altKeyView?.setTextColor(Color.parseColor(if (altArmed) "#090A0C" else "#C5CBD4"))
         altKeyView?.setBackgroundColor(Color.parseColor(if (altArmed) "#2DD4BF" else "#161920"))
+    }
+
+    private fun showSnippetsDialog() {
+        val snippets = listOf(
+            "Ubuntu: Cài Desktop XFCE4 + VNC" to "osmi-gui-install\n",
+            "Ubuntu: Bật VNC Desktop (:1 -> 127.0.0.1:5901)" to "osmi-vnc-start\n",
+            "Ubuntu: Tắt VNC Desktop (:1)" to "osmi-vnc-stop\n",
+            "Ubuntu: Cài Dev Pack (git, curl, python3, nano)" to "apt-get update && apt-get install -y git curl wget python3 python3-pip nano\n",
+            "Ubuntu: Cài Node.js LTS" to "apt-get update && apt-get install -y nodejs npm\n",
+            "Alpine: Cài Dev Pack (git, curl, python3, bash)" to "apk update && apk add git curl python3 bash nano\n",
+            "Mở thư mục bộ nhớ điện thoại (/sdcard)" to "cd /sdcard && ls -la\n",
+            "Xem thông tin hệ thống (uname + RAM)" to "uname -a && free -h\n"
+        )
+        val titles = snippets.map { it.first }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Quick Snippets (Chạm để chạy)")
+            .setItems(titles) { _, which ->
+                currentSession()?.write(snippets[which].second)
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
     }
 
     private fun currentSession(): TerminalSession? = sessions.getOrNull(activeIndex)?.second

@@ -123,7 +123,7 @@
             android:layout_marginTop="2dp"
             android:layout_marginBottom="14dp"
             android:fontFamily="monospace"
-            android:text="v1.0.0 · Termux PTY + PRoot Linux"
+            android:text="v1.1.0 · Termux PTY + PRoot Linux + VNC"
             android:textColor="#8A93A2"
             android:textSize="11sp" />
 
@@ -178,6 +178,18 @@
             android:textColor="#090A0C"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSnippets"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginBottom="6dp"
+            android:backgroundTint="#161920"
+            android:fontFamily="monospace"
+            android:text="Quick Snippets / VNC GUI"
+            android:textAllCaps="false"
+            android:textColor="#2DD4BF"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -179,11 +179,59 @@ class LinuxManager(private val context: Context) {
         val profileText = """
             export TERM=xterm-256color
             export LANG=C.UTF-8
+            export DISPLAY=:1
             export PS1='\[\033[1;36m\]root@osterminal-${distro.id}\[\033[0m\]:\[\033[1;32m\]\w\[\033[0m\]# '
             alias ll='ls -la --color=auto'
         """.trimIndent() + "\n"
         File(rootHome, ".bashrc").writeText(profileText)
         File(rootHome, ".profile").writeText(profileText)
+
+        // Built-in XFCE4 + TigerVNC helper commands for apt-based distros (Ubuntu)
+        if (distro.supportsAptGui) {
+            val localBin = File(root, "usr/local/bin").apply { mkdirs() }
+            writeExecScript(
+                File(localBin, "osmi-gui-install"),
+                """
+                #!/bin/bash
+                set -e
+                export DEBIAN_FRONTEND=noninteractive
+                apt-get update
+                apt-get install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 tigervnc-standalone-server
+                mkdir -p /root/.vnc
+                cat > /root/.vnc/xstartup <<'EOF'
+                #!/bin/sh
+                unset SESSION_MANAGER
+                unset DBUS_SESSION_BUS_ADDRESS
+                exec startxfce4
+                EOF
+                chmod +x /root/.vnc/xstartup
+                echo "[OK] XFCE4 + VNC ready. Run: osmi-vnc-start"
+                """.trimIndent() + "\n"
+            )
+            writeExecScript(
+                File(localBin, "osmi-vnc-start"),
+                """
+                #!/bin/bash
+                set -e
+                vncserver -kill :1 >/dev/null 2>&1 || true
+                vncserver :1 -geometry 1280x720 -depth 24 -localhost yes -SecurityTypes None
+                echo "[OK] VNC Desktop running at 127.0.0.1:5901 (connect with AVNC / RealVNC)"
+                """.trimIndent() + "\n"
+            )
+            writeExecScript(
+                File(localBin, "osmi-vnc-stop"),
+                """
+                #!/bin/bash
+                vncserver -kill :1 && echo "[OK] VNC :1 stopped."
+                """.trimIndent() + "\n"
+            )
+        }
+    }
+
+    private fun writeExecScript(file: File, content: String) {
+        file.writeText(content)
+        file.setExecutable(true, false)
+        file.setReadable(true, false)
     }
 
     private fun downloadFile(urlStr: String, dest: File, onPercent: (Int) -> Unit) {
